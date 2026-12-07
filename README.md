@@ -4,7 +4,7 @@ A reproducible Python retrieval-engineering project that combines **BM25 keyword
 
 The project focuses on making retrieval behavior measurable and inspectable: deterministic document and chunk identities, model-revision provenance, persistent index snapshots, per-query ranking traces, ranking metrics, latency measurements, and regression tests.
 
-> **Project scope:** This is a retrieval and persistent-index engineering prototype with a tested local document lifecycle. It is **not yet** a hosted enterprise search product, grounded RAG application, or production platform.
+> **Project scope:** A locally tested retrieval, persistent-index, and grounded RAG engineering prototype. The RAG core is implemented and tested in controlled scenarios; full quality acceptance remains open. This is not a hosted enterprise search product or a production platform.
 
 <p align="center">
   <img src="assets/enterprise-hybrid-search-social-card.png" alt="Enterprise Hybrid Search: BM25 and dense retrieval combined with RRF and optional Cross-Encoder reranking" width="100%" />
@@ -12,7 +12,9 @@ The project focuses on making retrieval behavior measurable and inspectable: det
 
 ## Project status
 
-**Latest local verification: 11 November 2026**
+**Latest local experimental verification: 7 December 2026**
+
+> **Phase 4 engineering checkpoint:** Grounded RAG is implemented and tested in controlled scenarios. Scientific acceptance remains blocked: the historical citation gold-match precision is 58.74% against a 70% target; independent human faithfulness is unmeasured. No experimental evidence model has been promoted. Not deployed.
 
 | Area                  | Current status                                                                                                                                                                                                                                                                                                            |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -25,10 +27,17 @@ The project focuses on making retrieval behavior measurable and inspectable: det
 | Idempotency           | Rebuild/insert/update/delete request fingerprints are stored in operation-aware manifest schema v2. Exact active retries, conflicting requests, and inactive-version protection are tested.                                                                                                                               |
 | Failure recovery      | Failure-path tests cover embedding/build, artifact-write, version-promotion, pointer-replacement, invalid staged snapshot, corrupt-active rollback, and orphan-staging isolation. Automatic crash recovery and orphan cleanup are not implemented. Immutable versions are retained; automatic pruning is not implemented. |
 | Evaluation            | Document- and chunk-level evaluation, per-query traces, provenance, statistical comparison, and latency tooling are implemented.                                                                                                                                                                                          |
-| Tests                 | **579 tests passed** in the local Windows test run on 11 November 2026 (`9.58s`). This is local regression evidence, not external CI or deployment evidence.                                                                                                                                                             |
-| Product surface       | Hosted API, grounded RAG answer generation, authentication, multi-tenant access control, and a complete interviewer-facing demo are not yet implemented.                                                                                                                                                                  |
+| Tests | 1,262 core tests passed in 19.73s in the latest recorded core run. Local research suite: 299 passed in 17.97s on 7 December 2026 with `jsonschema==4.25.1`; research-only scripts and private artifacts are not part of this checkpoint. |
+| Grounded RAG | Provider-neutral orchestration, evidence selection, token budgeting, validated citations, abstention, Groq/Gemini failover, and bounded transport recovery implemented and tested. |
+| Product surface | Hosted API, authentication, multi-tenant access control and interviewer-facing demo remain unimplemented. |
 
 ### Latest test evidence
+
+The local research suite recorded 299 passing tests on 7 December 2026. These tests belong to the separate local experimental workspace, not the public checkpoint. The latest recorded core regression was 1,262 passing tests in 19.73s. The following older results are retained for provenance.
+
+On 3 December 2026, the local Windows core suite (`uv run python -m pytest tests -q`) passed 1,262 cases in 13.59s. The integrated Phase 4 suite passed 45 cases across 22 test functions and six controlled requirements; these overlap the core suite. The standalone experimental suite initially passed 22 of 23 cases; one failed because the optional `jsonschema` dependency was missing. With the explicit `jsonschema==4.25.1` overlay, the failing test passed and the complete standalone suite passed all 23 cases in 0.45s. The initial failure report was retained; core source, `pyproject.toml`, and `uv.lock` hashes were unchanged.
+
+Historical Phase 1 test evidence follows.
 
 The following local Windows regression gates were recorded; dates are shown per run:
 
@@ -62,6 +71,8 @@ These are local regression results, not evidence of external CI, clean-clone ins
 - **Idempotent mutations:** Canonical request fingerprints distinguish exact retries from conflicts and prevent an inactive immutable version from being silently reactivated.
 - **Evaluation:** Precision@K, Recall@K, MRR, nDCG@K, candidate recall, per-query traces, and latency reporting.
 - **Provenance:** Corpus/query fingerprints, model revision metadata, runtime information, and Git state in saved evaluation artifacts.
+- **Grounded RAG:** Provider-neutral generation, evidence ordering, context-budget enforcement, citation membership checks, typed abstentions, prompt profiles, provider routing and bounded per-operation recovery.
+- **RAG evaluation:** Resumable SciFact evaluation, evidence lineage, claim and citation metrics, blinded human-review preparation and repeatability measurement.
 - **Tests:** Unit, edge-case, regression, schema, persistence, mutation, and integration tests.
 
 ## Retrieval flow
@@ -148,7 +159,7 @@ The mutation APIs create new immutable versions rather than overwriting existing
 
 ### Requirements
 
-- Python 3.10 or newer (the latest recorded local test run used Python 3.12.10).
+- Python 3.12.10 was used for the recorded Windows test environment. Consult `pyproject.toml` for the declared supported range; other interpreter versions are not independently validated by these results.
 - [`uv`](https://docs.astral.sh/uv/).
 - Optional model dependencies and sufficient RAM/disk space for Sentence Transformers models.
 
@@ -164,17 +175,25 @@ For real embedding and Cross-Encoder evaluation, install the model extra too:
 uv sync --extra models --extra dev
 ```
 
+For the Phase 4 provider adapters, RAG token counter, model dependencies and development tests, use the declared extras together:
+
+```cmd
+uv sync --locked --extra dev --extra models --extra groq --extra gemini --extra rag
+```
+
 ### 2. Run the test suite
 
 ```cmd
-uv run python -m pytest -q
+uv run python -m pytest tests -q
 ```
 
-Latest recorded local result (11 November 2026):
+Historical recorded local core result (3 December 2026):
 
 ```text
-579 passed in 9.58s
+1262 passed in 13.59s
 ```
+
+The experimental research suite is maintained separately in the local research workspace. Its 299-test result is not a claim that those tests are included in this public checkpoint. The historical experimental suite used an explicit `jsonschema==4.25.1` overlay; the core dependency contract is unchanged by that overlay.
 
 Test counts and runtime can change as the repository evolves and depend on the local environment. This result is not a substitute for running the suite on the exact checkout being evaluated.
 
@@ -192,13 +211,13 @@ The fake embedding and scoring functions allow the retrieval and evaluation flow
 uv run python scripts/run_eval.py
 ```
 
-The first run may download the configured models. With no `--strategies` argument, the current CLI evaluates all four strategies (`bm25`, `dense`, `hybrid`, and `hybrid_rerank`). To exclude the reranked strategy from the evaluation, pass an explicit strategy list such as:
+The first run may download the configured models. The historical evaluation CLI supported all four strategies (`bm25`, `dense`, `hybrid`, and `hybrid_rerank`); explicitly select the strategies you want to evaluate. To exclude the reranked strategy from the evaluation, pass an explicit strategy list such as:
 
 ```cmd
 uv run python scripts/run_eval.py --strategies bm25 dense hybrid
 ```
 
-The recorded project documentation notes that the real-model runner initializes the Cross-Encoder adapter before evaluation even when that strategy is excluded. Lazy loading it only when requested remains a retrieval-refinement item to verify and address.
+The earlier retrieval runner documentation identified eager Cross-Encoder initialization as a refinement item. Phase 2 introduced lazy loading and default-OFF reranking; explicitly select strategies for benchmark comparisons and verify the actual CLI defaults on the checkout being evaluated.
 
 The recorded model revisions are:
 
@@ -274,17 +293,7 @@ uv run python scripts/run_eval.py --no-chunk --level doc
 ### Pin model revisions and save a result artifact
 
 ```cmd
-uv run python scripts/run_eval.py ^
-  --corpus data/scifact_test/corpus.jsonl ^
-  --queries data/scifact_test/queries.json ^
-  --k 10 ^
-  --retrieval-k 100 ^
-  --candidate-k 50 ^
-  --level doc ^
-  --no-chunk ^
-  --embedding-revision 5c38ec7c405ec4b44b94cc5a9bb96e735b38267a ^
-  --reranker-revision 233902d25c440f23af6f7d6e94d2946bac0bee0a ^
-  --output results/scifact_doclevel_pinned_v2.json
+uv run python scripts/run_eval.py --corpus data/scifact_test/corpus.jsonl --queries data/scifact_test/queries.json --k 10 --retrieval-k 100 --candidate-k 50 --level doc --no-chunk --embedding-revision 5c38ec7c405ec4b44b94cc5a9bb96e735b38267a --reranker-revision 233902d25c440f23af6f7d6e94d2946bac0bee0a --output results/scifact_doclevel_pinned_v2.json
 ```
 
 The line-continuation character `^` is for Windows CMD. On shells that use a different continuation syntax, put the command on one line or adjust the separators.
@@ -416,9 +425,10 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/DECISIONS.md`](doc
 - Chunking supports configurable word-window chunks and whole-document mode. Token-aware or character-bounded chunking has not been implemented. `max_text_chars` limits source-document input length; it does not impose a per-chunk character limit. The document schema has no typed timestamp fields; manifest `created_at_utc` records index-snapshot creation time.
 - Failure-injection tests cover handled build/activation failures and orphan-staging isolation. They do not establish automatic process-crash recovery or orphan cleanup. All immutable versions are currently retained; automatic pruning and configurable retention are not implemented.
 - Activation uses a documented single-writer assumption; cross-process locking is not provided.
-- The evaluation CLI evaluates all four strategies when no explicit `--strategies` list is supplied. The Cross-Encoder adapter may still be initialized even when reranking is excluded from the requested strategy list; lazy loading remains to be verified and improved.
+- Use an explicit strategy list for controlled retrieval comparisons. The earlier eager-loading limitation was addressed in Phase 2; the recorded CPU reranking costs remain workload-specific.
 - The Cross-Encoder has not demonstrated a ranking-quality improvement over Hybrid in the recorded SciFact experiments. Its CPU inference cost is substantial; treat it as an optional experiment.
-- The hosted search API, grounded RAG answer generation, authentication, tenant isolation, source-level ACL enforcement, monitoring, and complete interviewer-facing demo are not implemented.
+- The hosted search API, authentication, tenant isolation, source-level ACL enforcement, monitoring, and complete interviewer-facing demo are not implemented.
+- Grounded RAG quality acceptance remains incomplete: historical citation gold-match precision is 58.74% versus the 70% target; independent human faithfulness is unmeasured. Structural citation validity is not semantic entailment. Controlled injection tests do not establish universal live-model resistance.
 - Exact dense retrieval scans the stored vectors. Large-corpus scalability, production concurrency, and service-level latency have not been validated.
 - The SciFact benchmark uses English scientific text and is not representative of every enterprise retrieval domain.
 - No `LICENSE` file was confirmed in the supplied project documentation. Verify the repository before public release; until a license is selected and added, do not assume the project grants permission to reuse or redistribute the code.
@@ -453,12 +463,44 @@ The roadmap is ordered to finish and freeze the local retrieval/index lifecycle 
 
 ### Phase 4 — Grounded RAG
 
-- Add a provider-neutral LLM interface, deterministic fake provider, and one real provider adapter.
-- Build an evidence-aware context selector with explicit token budgeting.
-- Return citations tied to actual document and chunk identifiers.
-- Abstain when retrieved evidence is insufficient.
-- Version prompts and treat retrieved documents as untrusted input.
-- Add prompt-injection tests and an independent RAG evaluation set for answer correctness, groundedness, citation quality, relevance, and abstention.
+**Implemented and tested; controlled engineering acceptance passed. Overall quality acceptance remains open.**
+
+- Provider-neutral LLM contracts and fake provider; Groq and Gemini adapters, failover and bounded transport recovery.
+- Evidence-aware context selection, ordering, explicit token budgets, citation validation and typed abstention.
+- Versioned prompts with `legacy-v1` as default; retrieved content is untrusted input.
+- Resumable SciFact evaluation, provenance validation and blinded human-review workflow.
+
+#### Phase 4 evaluation evidence
+
+The historical SciFact development benchmark completed 300 of 300 claims. The frozen run used hybrid retrieval (K=10, candidate K=50), BGE-small-en-v1.5 embeddings, Groq `openai/gpt-oss-20b` and Gemini `gemini-3.5-flash-lite` failover. These metrics describe that recorded run, not a fresh full benchmark of the current implementation.
+
+| Acceptance gate | Target | Observed | Status |
+| --- | ---: | ---: | --- |
+| Completion | 100% | 100% | PASS |
+| Strict verdict accuracy | 70% | 81.67% (245/300) | PASS |
+| Macro F1 | 60% | 80.83% | PASS |
+| Citation gold-match precision | 70% | 58.74% (131/223) | FAIL |
+| Abstention F1 | 65% | 81.17% | PASS |
+| Structural citation validity | 100% | 100% | PASS |
+| Repeat verdict agreement (current source) | 80% | 90% (9/10) | PASS |
+| Independent human faithfulness | 90% | Not measured | UNMEASURED |
+
+Six of eight gates pass; one fails and one is unmeasured. The human-review package contains 30 claims for each of two independent reviewers; no completed independent assessments have been documented. Citation gold-match precision is not a direct hallucination rate.
+
+Two fresh 10-claim runs on the current source completed all 20 claim executions. Both used Groq with identical recorded model, prompt hashes and selected evidence; verdict and exact citation-set agreement were 90%. Historical verdict agreement was 60% for each fresh run. The small repeat sample and different historical provider mix do not establish full quality equivalence or deterministic generation.
+
+Controlled acceptance covered six requirements with 45 passing cases across 22 test functions. Structural provenance validation passed on 320 records (300 historical and 20 fresh executions, not 320 unique claims). Experimental prompt and semantic-verifier candidates were not promoted. The historical source fingerprint is `fc12fcb8b31a2beac6a58e34000b868c8cb2ff4218767255374f0a1dfdcb6410`; the evaluated current source fingerprint is `e9857dfe42fe1d1819c989e90cc7d2e44910e5b35ae2f5872e71c0fefdb97781`.
+
+Overall quality acceptance: **NOT ACCEPTED**. Deployment status: **NOT DEPLOYED**. This engineering checkpoint is intentionally not a strict Phase 4 closeout. Independent blinded review, larger repeatability evaluation, candidate qualification, and a fresh integrated 300-claim benchmark remain open. Raw results, scientific text, experimental weights and private review mappings remain local.
+
+#### Evidence-model research and negative results (December 2026)
+
+- On a consumed 23-claim development cohort, the direction-aware control reached 82.61% verdict accuracy but only 58.33% citation gold-match precision. Learned ranking reached 62.50% precision with lower recall (45.45%). The fixed-verdict ledger stopped after 4/17 new valid generations. The evidence-first ledger completed 23/23 but achieved 29.51% precision and failed seven of eight pilot gates.
+- Nine hierarchical supervised policies evaluated on 137 consumed development claims yielded no eligible policy; the highest precision was 35.19% at 10.00% recall.
+- A contextual SciBERT model was fine-tuned for two epochs on a cloud T4 GPU. Its 99-claim internal screen failed: 8.95% citation precision, 13.60% recall, 50.51% verdict accuracy and zero correct CONTRADICT verdicts. The raw-score audit attributed 67 of 108 missed gold citation tuples to incorrect or tied document argmax. This internal split was not independent.
+- A subsequent balanced training-only sanity run completed 96 recorded optimizer steps on 24 known examples: 12/12 SUPPORT, 12/12 CONTRADICT, 33/33 annotated positive sentences and 282/282 weak annotation pair orderings. The sanity weights were discarded; no validation or reserve data were scored. This demonstrates learning on known training examples, not generalization or a qualified candidate.
+
+The current RAG core does not use any of these rejected experimental models. The next research task is verified negative supervision and qualification on suitable held-out data. No acceptance threshold has been changed. Public checkpoint scope is the core implementation, its regression tests, configuration and documentation; local research scripts, raw datasets, private annotations, checkpoints and API credentials are excluded. Reported experimental outcomes are local records, not independently reproducible from this checkpoint alone.
 
 ### Phase 5 — FastAPI service
 

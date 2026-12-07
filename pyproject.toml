@@ -5,11 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "enterprise-hybrid-search"
 version = "0.3.0"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = ["numpy"]
 
 [project.optional-dependencies]
 models = ["sentence-transformers"]
+groq = ["groq>=1.7.0,<2"]
+gemini = ["google-genai>=2.0,<3"]
+rag = ["openai-harmony>=0.0.8,<0.1"]
 dev = [
     "pytest",
     "pytest-cov",
