@@ -4,7 +4,7 @@ A reproducible Python retrieval-engineering project that combines **BM25 keyword
 
 The project focuses on making retrieval behavior measurable and inspectable: deterministic document and chunk identities, model-revision provenance, persistent index snapshots, per-query ranking traces, ranking metrics, latency measurements, and regression tests.
 
-> **Project scope:** A locally tested retrieval, persistent-index, and grounded RAG engineering prototype. The RAG core is implemented and tested in controlled scenarios; full quality acceptance remains open. This is not a hosted enterprise search product or a production platform.
+> **Project scope:** A locally tested retrieval, persistent-index, grounded RAG and authenticated FastAPI engineering prototype. The RAG core is implemented and tested in controlled scenarios; full quality acceptance remains open. This is not a hosted enterprise search product or a production platform.
 
 <p align="center">
   <img src="assets/enterprise-hybrid-search-social-card.png" alt="Enterprise Hybrid Search: BM25 and dense retrieval combined with RRF and optional Cross-Encoder reranking" width="100%" />
@@ -12,7 +12,7 @@ The project focuses on making retrieval behavior measurable and inspectable: det
 
 ## Project status
 
-**Latest local experimental verification: 7 December 2026**
+**Latest API engineering verification: 13 December 2026**
 
 > **Phase 4 engineering checkpoint:** Grounded RAG is implemented and tested in controlled scenarios. Scientific acceptance remains blocked: the historical citation gold-match precision is 58.74% against a 70% target; independent human faithfulness is unmeasured. No experimental evidence model has been promoted. Not deployed.
 
@@ -27,13 +27,13 @@ The project focuses on making retrieval behavior measurable and inspectable: det
 | Idempotency           | Rebuild/insert/update/delete request fingerprints are stored in operation-aware manifest schema v2. Exact active retries, conflicting requests, and inactive-version protection are tested.                                                                                                                               |
 | Failure recovery      | Failure-path tests cover embedding/build, artifact-write, version-promotion, pointer-replacement, invalid staged snapshot, corrupt-active rollback, and orphan-staging isolation. Automatic crash recovery and orphan cleanup are not implemented. Immutable versions are retained; automatic pruning is not implemented. |
 | Evaluation            | Document- and chunk-level evaluation, per-query traces, provenance, statistical comparison, and latency tooling are implemented.                                                                                                                                                                                          |
-| Tests | 1,262 core tests passed in 19.73s in the latest recorded core run. Local research suite: 299 passed in 17.97s on 7 December 2026 with `jsonschema==4.25.1`; research-only scripts and private artifacts are not part of this checkpoint. |
+| Tests | 1,396 tests passed in 35.44s in the latest recorded locked Windows API/core regression (13 December 2026). The historical Phase 4 core run recorded 1,262 tests in 19.73s. Local research suite: 299 passed in 17.97s on 7 December 2026 with `jsonschema==4.25.1`; research-only scripts and private artifacts are not part of this checkpoint. |
 | Grounded RAG | Provider-neutral orchestration, evidence selection, token budgeting, validated citations, abstention, Groq/Gemini failover, and bounded transport recovery implemented and tested. |
-| Product surface | Hosted API, authentication, multi-tenant access control and interviewer-facing demo remain unimplemented. |
+| Product surface | FastAPI endpoints and opt-in single-key authentication are implemented and tested locally; hosted deployment, multi-tenant access control and interviewer-facing demo remain unimplemented. |
 
 ### Latest test evidence
 
-The local research suite recorded 299 passing tests on 7 December 2026. These tests belong to the separate local experimental workspace, not the public checkpoint. The latest recorded core regression was 1,262 passing tests in 19.73s. The following older results are retained for provenance.
+The local research suite recorded 299 passing tests on 7 December 2026. These tests belong to the separate local experimental workspace, not the public checkpoint. The historical Phase 4 core regression recorded 1,262 passing tests in 19.73s. The latest combined API/core regression recorded 1,396 passing tests in 35.44s (`uv run --locked --extra api --extra dev pytest -q`), with one Starlette/httpx deprecation warning. The following older results are retained for provenance.
 
 On 3 December 2026, the local Windows core suite (`uv run python -m pytest tests -q`) passed 1,262 cases in 13.59s. The integrated Phase 4 suite passed 45 cases across 22 test functions and six controlled requirements; these overlap the core suite. The standalone experimental suite initially passed 22 of 23 cases; one failed because the optional `jsonschema` dependency was missing. With the explicit `jsonschema==4.25.1` overlay, the failing test passed and the complete standalone suite passed all 23 cases in 0.45s. The initial failure report was retained; core source, `pyproject.toml`, and `uv.lock` hashes were unchanged.
 
@@ -49,9 +49,9 @@ The following local Windows regression gates were recorded; dates are shown per 
 
 These suites overlap; their test counts must not be added together. `git diff --check` completed without whitespace errors on tracked diffs. The untracked lifecycle integration test was separately syntax-checked and checked for trailing whitespace.
 
-These are local regression results, not evidence of external CI, clean-clone installation, deployment, load testing, or production readiness.
+These regression results are local, not evidence of external CI, clean-clone installation, deployment or production readiness. A separate limited authenticated BM25 localhost burst/profile experiment is described under Phase 5.
 
-**Acceptance status:** Steps 5.1–5.7 are implemented and accepted locally with regression evidence. Phase 1 closure criteria passed on 11 November 2026; the closure commit records the formal freeze. Deferred ingestion items are explicitly documented below.
+**Acceptance status:** Phase 5.1–5.15 have local regression and scoped integrated HTTP smoke evidence; no deployment or production-scale load acceptance is claimed. Phase 1 closure criteria passed on 11 November 2026; the closure commit records the formal freeze. Deferred ingestion items are explicitly documented below.
 
 ## What the project includes
 
@@ -184,8 +184,10 @@ uv sync --locked --extra dev --extra models --extra groq --extra gemini --extra 
 ### 2. Run the test suite
 
 ```cmd
-uv run python -m pytest tests -q
+uv run --locked --extra api --extra dev pytest -q
 ```
+
+Latest recorded local Windows API/core result (13 December 2026): `1396 passed, 1 warning in 35.44s`.
 
 Historical recorded local core result (3 December 2026):
 
@@ -504,17 +506,51 @@ The current RAG core does not use any of these rejected experimental models. The
 
 ### Phase 5 — FastAPI service
 
-Keep retrieval/RAG logic independent of the HTTP transport and expose:
+**Implemented; locked Windows regression and authenticated localhost GPU/RAG integration smoke passed. Not deployed.** Scientific Phase 4.15 remains open; the API does not promote an experimental evidence model or change any quality threshold.
 
-| Method | Endpoint      | Purpose                          |
-| ------ | ------------- | -------------------------------- |
-| GET    | `/health`     | Process health                   |
-| GET    | `/ready`      | Dependency/model readiness       |
-| POST   | `/v1/search`  | Hybrid retrieval                 |
-| POST   | `/v1/compare` | BM25 / Dense / Hybrid comparison |
-| POST   | `/v1/answer`  | Grounded RAG answer              |
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/health` | Public process health |
+| GET | `/ready` | Retrieval readiness; `rag_ready` is configuration-only |
+| POST | `/v1/search` | BM25, dense or hybrid retrieval |
+| POST | `/v1/compare` | Compare ranked hits for two or three modes |
+| POST | `/v1/answer` | Grounded answer with citations or typed abstention |
 
-Add request/response schemas, validation, stable error contracts, startup initialization, timeouts, request limits, structured logs, request IDs, and stage timings.
+Search/compare expose ranks, document/chunk IDs, source text, revision/content hashes and timings; they do not expose raw comparable relevance scores. API schemas reject unknown fields, blank queries and invalid top-k. Request IDs are server-generated. Structured access events omit request bodies, credentials and raw query strings; this is not system-wide log redaction. The service uses one retrieval lane and one answer lane per application instance, with no waiting backlog within each lane. Busy requests return 503. Retrieval/compare service deadlines are 15 seconds, answer 75 seconds and the configured Groq provider timeout 60 seconds. Timed-out workers retain their slot until actual completion; deadlines do not cancel native inference or guarantee bounded shutdown.
+
+Optional single-key Bearer authentication protects all endpoints except health when required. Required mode fails on absent/invalid configured key. The default unauthenticated mode is for localhost development only. The request body is limited to 64 KiB with a 10-second read deadline; unsupported content encodings and invalid framing are rejected. The schema documents authentication and controlled errors. `Cache-Control: no-store` and `X-Request-ID` are provided on normal security-handled HTTP responses; the outer unexpected-error fallback can omit the cache header. There is no TLS, RBAC/OIDC, tenant isolation or distributed admission control in this checkpoint.
+
+#### Recorded Phase 5 evidence (13 December 2026)
+
+- Windows Python 3.12.10: `uv run --locked --extra api --extra dev pytest -q` — 1,396 passed, one Starlette/httpx deprecation warning, 35.44s. Tests are overlapping with earlier suites; counts are not additive across runs.
+- Authenticated Windows BM25 localhost benchmark on the existing 5,183-chunk SciFact snapshot: 47 HTTP requests, 16 serial measured searches and two eight-client bursts. Serial core p50/p95 6.90/11.96 ms; service 317.53/494.33 ms; HTTP 320.48/497.49 ms. Each burst accepted one request and rejected seven with controlled 503; health and post-overload recovery worked. No neural inference or provider calls. The separately instrumented four-query profile spent 97.78% of cumulative search time in corpus-integrity checking. That guard is retained; no high-throughput or production SLO claim is made.
+- Final cumulative authenticated Colab localhost smoke: 49 runtime/configuration files verified, 13 expected HTTP responses and unique request IDs; 30 retrieval-hit content hashes and five selected-evidence content hashes recomputed; search/compare hit parity for all three modes; one structurally valid citation and exact quote. Tesla T4, PyTorch 2.14.1+cu130, BGE-small-en-v1.5 pinned revision `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`, six recorded CUDA encoder calls with normalized 384-dimensional vectors. One successful Groq `openai/gpt-oss-20b` completion, zero configured retries, 1,837 provider prompt tokens and 424 completion tokens. Single-query HTTP round trips: BM25 497.03 ms, dense 750.82 ms, hybrid 601.88 ms, compare 1,601.01 ms and answer 1,422.47 ms. These are not GPU latency percentiles or scientific quality measurements.
+
+Private evidence report SHA-256 values (raw artifacts are retained outside the public repository; hashes identify the recorded files, not public reproducibility):
+
+| Report | SHA-256 |
+| --- | --- |
+| Phase 5D live answer | `9990c907c5083e2bba0311c55afa57409759df836afdf0d0a61206097bb1288f` |
+| Phase 5H Windows profile | `14539605df9d0eed9189a508247019c97ed5e25be0513ed7a8eb1a729746bf78` |
+| Phase 5I integrated smoke | `82872f3770835c53ac56a638da96b241f43828f0116400a19bbe71c22adca464` |
+
+#### Release dependency remediation
+
+The pre-remediation local and Colab evidence above used the lockfile with `filelock==4.2.1`. A subsequent OSV-Scanner 2.7.1 audit reported 30 advisories affecting that dependency (5 medium, 25 low). A targeted lock update to `filelock==4.3.0` left the other locked packages unchanged; the reported follow-up audit of 95 locked packages returned no issues and exit code 0. This is a point-in-time known-vulnerability scan, not proof of exploitability or absence of all vulnerabilities. The updated lockfile must not be conflated with the earlier GPU/provider smoke environment. The API source is unchanged by this remediation; the optional API foundation test import order is corrected separately. No new live LLM or GPU benchmark is claimed for this dependency update.
+
+#### Local API startup (Windows CMD; pre-existing verified snapshot and cached model required)
+
+```cmd
+set "EHS_INDEX_ROOT=C:\path\to\verified-index"
+set "HF_HUB_OFFLINE=1"
+set "TRANSFORMERS_OFFLINE=1"
+set "EHS_API_AUTH_MODE=required"
+uv run --locked --extra api --extra models uvicorn hs.api:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Before running the last command, inject a strong 32–128 character URL-safe `EHS_API_KEY` into the server environment using your secret-management mechanism. Never commit the key or expose unauthenticated mode publicly. The example index path is a placeholder. The pinned embedding model must already be cached; readiness probes the real query path. Use the intended GPU environment for neural inference. For retrieval-only mode leave `EHS_RAG_PROVIDER` and `EHS_RAG_MODEL` unset. To enable live answers, also install the `groq` and `rag` extras, set `EHS_RAG_PROVIDER=groq` and `EHS_RAG_MODEL=openai/gpt-oss-20b`, and inject `GROQ_API_KEY` securely. The API supports this explicit provider profile, not automatic failover. The protected OpenAPI JSON is available to authenticated HTTP clients; browser Swagger UI authentication bootstrap is not implemented.
+
+The above is a configuration example, not a clean-clone deployment test. Ongoing dependency vulnerability review, clean-clone validation, sustained mixed-load tests, production security and deployment remain future acceptance work.
 
 ### Phase 6 — Interviewer-facing demo
 
