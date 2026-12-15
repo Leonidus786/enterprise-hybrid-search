@@ -587,3 +587,52 @@ When publishing a new benchmark, retain corpus and query fingerprints, model IDs
 ---
 
 Feedback on retrieval methodology, evaluation design, fusion, and reranking is welcome.
+
+<!-- phase6a-checkpoint:start -->
+## Phase 6A — Frontend foundation (15 December 2026)
+
+The `phase6-demo` branch extends the frozen Phase 5 API baseline
+`03b794cb45bdcf59ae24ffccdb034086f96fe834`. The Next.js App Router
+frontend scaffold is built and locally tested. The architecture uses a
+server-side Backend for Frontend (BFF); API integration is not yet implemented.
+See [ADR-006](frontend/ARCHITECTURE.md) and [frontend setup](frontend/README.md).
+
+| Local validation (15 December 2026) | Result |
+| --- | --- |
+| Full npm dependency tree | Exit 0 |
+| npm audit | 0 reported vulnerabilities |
+| ESLint | Passed; ESLint 9.39.5 pinned |
+| TypeScript | Passed |
+| Next.js production build | Passed; 3/3 static pages generated |
+
+Stack: Next.js 16.5.1, React/React DOM 19.3.1, TypeScript 5.9.3 (resolved),
+Tailwind CSS and Tailwind Turbopack 4.3.3, eslint-config-next 16.5.1.
+The committed lockfile is the dependency baseline. A fresh `npm ci` has
+not yet been independently verified for this frontend.
+
+Historical Phase 5 release evidence (15 December 2026): 1,396 backend tests
+passed, one warning, 26.24 seconds. These are prior scoped test results,
+not a new backend run or proof of scientific answer quality.
+
+| Phase | Status / remaining scope |
+| --- | --- |
+| 1–2 | Frozen indexing and retrieval foundations |
+| 3 | Scoped retrieval evaluation accepted; independent holdout and artifact audit remain |
+| 4 | Grounded RAG engineering built; strict scientific acceptance (4.15) remains open |
+| 5 | Scoped API release published; preserved as the frontend baseline |
+| 6 | Architecture and scaffold validated; typed BFF, search, compare, evidence, answers, citations, diagnostics and E2E remain |
+| 7 | Clean-clone reproducibility, CI, containers, security and deployment acceptance remain |
+| 8 | Portfolio and final release acceptance remain |
+| 9–10 | Enterprise controls and authorized customer pilot acceptance remain |
+
+Next: derive typed API contracts from the existing OpenAPI baseline and
+implement a local-only server-side BFF without exposing backend credentials.
+Use query/mode/k controls and inspection of returned documents; server-side
+document filtering is not part of the published API. No backend contract
+change is authorized by this checkpoint.
+
+Limitations: no live frontend-to-backend workflow, deployed frontend, public
+BFF authorization, or production-readiness claim. Phase 4 scientific gates
+and existing evaluation artifacts remain unchanged. The frontend validation
+above is not an answer-quality benchmark.
+<!-- phase6a-checkpoint:end -->
