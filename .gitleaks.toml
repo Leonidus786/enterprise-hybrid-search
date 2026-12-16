@@ -1,0 +1,12 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Verified public OpenAPI contract SHA-256 checksum"
+condition = "AND"
+regexTarget = "secret"
+paths = ['^frontend/src/lib/api/contract\.generated\.ts$']
+regexes = ['^374b92759bc0fbe254a97f4c712531aa10dae23d0ecec968827644ec7089a9a3$']

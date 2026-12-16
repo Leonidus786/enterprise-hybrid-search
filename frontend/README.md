@@ -52,3 +52,56 @@ Do not publicly expose this demo until authentication and deployment
 controls are reviewed. Search, comparison, citations and grounded answers
 are not yet integrated into this scaffold.
 <!-- phase6a-checkpoint:end -->
+
+## Phase 6B — Integrated API foundation (15 December 2026)
+
+The Phase 6A section above is historical. The typed client, runtime validators,
+server-only BFF adapter and five routes are now implemented. The home page
+remains a placeholder; the search and answer UI will be built in later batches.
+
+Run these commands from `frontend` with Node 24.13.0 and Python 3.12 available:
+
+```cmd
+npm ci
+npm ls --all
+python scripts\generate-api-contract.py contracts\openapi.v1.json --check
+python scripts\run-api-tests.py
+npm run lint
+npx --no-install tsc --noEmit
+npm run build
+node tests\bff-next-smoke.mjs
+```
+
+The offline suite has 204 checks, and the production HTTP fixture adds 10.
+The fixture uses temporary credentials and synthetic responses, not a real
+provider. The frozen schema-only fixture is `contracts/openapi.v1.json`.
+
+| BFF route | Backend route |
+| --- | --- |
+| GET /api/ehs/health | GET /health |
+| GET /api/ehs/ready | GET /ready |
+| POST /api/ehs/search | POST /v1/search |
+| POST /api/ehs/compare | POST /v1/compare |
+| POST /api/ehs/answer | POST /v1/answer |
+
+For local integration, configure the authenticated FastAPI backend using the
+root README, and inject the following values into the Next.js server process:
+
+| Server-only variable | Local configuration |
+| --- | --- |
+| `EHS_BFF_FRONTEND_ORIGIN` | `http://127.0.0.1:3000` |
+| `EHS_BFF_BACKEND_ORIGIN` | `http://127.0.0.1:8000` |
+| `EHS_BFF_API_KEY` | Same temporary URL-safe key as backend `EHS_API_KEY` |
+
+Never use a `NEXT_PUBLIC_` prefix for credentials. Start the built frontend with
+`npm run start -- --hostname 127.0.0.1 --port 3000`. Use the literal loopback
+origin, not `localhost`. No public deployment is authorized by these checks.
+Normal backend startup requires a real dense readiness probe; the Windows
+BM25-only diagnostic was intentionally narrower. Colab GPU integration covered
+all three retrieval modes, comparison and one real answer with citations.
+
+Known limitations: schema validation is scoped to the frozen contract; backend
+semantic validators still enforce blank queries and duplicate comparison modes.
+There is no end-user authorization or public ingress security. Browser E2E,
+scientific RAG acceptance, production deployment and operational readiness
+remain open. Hosted CI status is pending until a run on the published commit.

@@ -636,3 +636,40 @@ BFF authorization, or production-readiness claim. Phase 4 scientific gates
 and existing evaluation artifacts remain unchanged. The frontend validation
 above is not an answer-quality benchmark.
 <!-- phase6a-checkpoint:end -->
+
+## Phase 6B — Typed BFF and live integration (15 December 2026)
+
+This checkpoint supersedes the Phase 6A status above. The five allowlisted
+Next.js BFF routes and typed browser API client are implemented. The Phase 5
+backend remains unchanged. The presentation layer is still a scaffold.
+
+| Recorded acceptance | Result |
+| --- | --- |
+| Contract / transport / BFF core / client checks (Windows) | 91 / 49 / 38 / 26 passed |
+| Production-server HTTP fixture | 10 passed |
+| Real Windows BM25 diagnostic integration | 11 passed |
+| Build-time security checks | 3 passed; 66 browser assets inspected |
+| Colab GPU and live answer integration | 14 checks passed |
+| Hosted frontend CI | Workflow added; run result not yet recorded |
+
+These are distinct suite counts, not independent inference experiments.
+The reproducible local runner repeated 204 core checks without increasing the
+count. The Colab run verified 87 bundle members, clean npm installation and
+production build, live OpenAPI equality, all three ranked search results and
+comparison parity, 45 returned hit hashes, and one live answer citation with
+an exact source quote. Eight query encodes used CUDA on a Tesla T4. No document
+re-embedding or reserve scoring was performed. The provider returned one
+`openai/gpt-oss-20b` completion via Groq, with zero configured retries.
+
+Single-query BFF HTTP round trips in that Colab run: BM25 496.71 ms, dense
+583.82 ms, hybrid 573.69 ms, comparison 1925.94 ms, answer 2051.19 ms.
+These are not latency percentiles or production service-level guarantees.
+
+Private report SHA-256: `d21f6cc340101b05c72a59e4c90f5d8c476151d0e506784f8fd1ffcfaff8cd63`.
+Input bundle SHA-256: `280c8c2761e52c27774972777b19bbf269a000ab4bda9dd51e916cf4b8ba4a54`.
+Raw evidence is retained privately; these hashes identify the recorded
+artifacts, not public reproducibility of the GPU run.
+
+This is private loopback engineering acceptance, not browser E2E, cloud
+service deployment, enterprise authorization, or scientific RAG qualification.
+Phase 4.15 remains open. See [frontend setup](frontend/README.md).
