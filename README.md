@@ -673,3 +673,16 @@ artifacts, not public reproducibility of the GPU run.
 This is private loopback engineering acceptance, not browser E2E, cloud
 service deployment, enterprise authorization, or scientific RAG qualification.
 Phase 4.15 remains open. See [frontend setup](frontend/README.md).
+
+## Phase 6B hosted CI record (18 December 2026)
+
+The initial frontend CI run failed before build because the fresh checkout lacked
+Next.js-generated route types. The targeted remediation commit
+`fa88722249a9f79728d8548ea07cad593e4b1a22` added `next typegen` before standalone
+TypeScript validation. GitHub Actions frontend CI run #2 showed success (42 s)
+on that commit; individual hosted test totals were not separately recorded here.
+Phase 6B scoped engineering acceptance is complete. The Phase 6B live GPU and
+single-answer smoke did not establish scientific RAG qualification or deployment.
+
+Phase 6C introduces the local Search UI. Its browser E2E and real-backend UI
+acceptance are separate gates. No change to the frozen backend contract is intended.

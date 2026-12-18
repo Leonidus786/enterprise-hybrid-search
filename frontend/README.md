@@ -105,3 +105,31 @@ semantic validators still enforce blank queries and duplicate comparison modes.
 There is no end-user authorization or public ingress security. Browser E2E,
 scientific RAG acceptance, production deployment and operational readiness
 remain open. Hosted CI status is pending until a run on the published commit.
+
+## Phase 6C — Search workspace
+
+The home page uses the existing same-origin typed API client, with query, mode
+and integer top-K controls. Results retain backend rank and provenance; returned
+source content is rendered as text, not HTML or executable links. The diagnostics
+show the client-observed HTTP round trip and backend timing fields separately.
+No fabricated relevance scores, example results, or provider credentials are shown.
+The UI trims outer query whitespace and rejects blank, over-limit or malformed
+Unicode input. New submissions and cancellation invalidate old request results.
+Cancelling the browser request does not guarantee that the backend computation stops.
+
+From `frontend`, validate without installing new dependencies:
+
+```cmd
+python scripts\run-api-tests.py
+node --test tests\search-state.test.mjs
+npm run lint
+npx --no-install next typegen
+npx --no-install tsc --noEmit
+npm run build
+node tests\bff-next-smoke.mjs
+```
+
+Search state tests use synthetic in-memory responses and are not browser E2E or
+retrieval-quality tests. Phase 6C real-backend UI and browser acceptance must be
+recorded from actual runs; this section does not assert those gates passed.
+The application remains a private loopback demo; do not expose it publicly.

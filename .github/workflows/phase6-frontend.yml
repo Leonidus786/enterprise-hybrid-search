@@ -30,6 +30,7 @@ jobs:
       - run: npm ci
       - run: npm ls --all
       - run: python scripts/run-api-tests.py
+      - run: node --test tests/search-state.test.mjs
       - run: npm run lint
       - run: npx --no-install next typegen
       - run: npx --no-install tsc --noEmit
