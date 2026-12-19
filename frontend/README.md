@@ -133,3 +133,39 @@ Search state tests use synthetic in-memory responses and are not browser E2E or
 retrieval-quality tests. Phase 6C real-backend UI and browser acceptance must be
 recorded from actual runs; this section does not assert those gates passed.
 The application remains a private loopback demo; do not expose it publicly.
+
+## Phase 6D — Retrieval comparison workspace
+
+The home workspace switcher offers Search and Compare modes. Switching views
+unmounts the old workspace, cancels its active browser request, and resets its
+local draft/results. This does not guarantee upstream computation stops.
+The comparison issues one typed same-origin compare request for two or three
+distinct modes and equal top K. A neural-enabled backend is required for any
+valid comparison; the BM25-only diagnostic profile cannot run it.
+
+Comparison rejects missing, duplicate or unexpected result modes, mismatched
+top K/index/corpus identity, and malformed ranked-hit sequences before showing
+results. Each ranked chunk is displayed in its original backend order. The
+overlap table counts unique document IDs, using the best returned chunk rank
+per mode; the rank delta is relative to the first requested mode, only when
+both return the same document. Documents not returned in a mode have no rank.
+Overlap and rank differences are descriptive, not gold-label relevance metrics.
+Response timing fields are shown as reported; they are not latency benchmarks.
+No new API routes, dependencies, secrets or backend changes are introduced.
+
+Run from `frontend`:
+
+```cmd
+node --test tests/search-state.test.mjs tests/compare-state.test.mjs
+python scripts\run-api-tests.py
+npm run lint
+npx --no-install next typegen
+npx --no-install tsc --noEmit
+npm run build
+node tests\bff-next-smoke.mjs
+```
+
+Comparison state tests use synthetic replies. The existing HTTP fixture checks
+are not a browser comparison-workspace test. Local build, browser acceptance,
+real neural-enabled search/compare parity and hosted CI must be established with
+actual runs. This remains a private loopback demo, not a public deployment.

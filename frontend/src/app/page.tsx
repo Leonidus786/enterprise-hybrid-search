@@ -1,4 +1,4 @@
-import SearchWorkspace from "./search/SearchWorkspace";
+import WorkspaceSwitcher from "./WorkspaceSwitcher";
 
 export default function Home() {
   return (
@@ -9,7 +9,7 @@ export default function Home() {
           <span className="ehs-local">Local demo</span>
         </div>
       </header>
-      <main id="main-content"><SearchWorkspace /></main>
+      <main id="main-content"><WorkspaceSwitcher /></main>
     </>
   );
 }

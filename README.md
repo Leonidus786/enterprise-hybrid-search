@@ -686,3 +686,21 @@ single-answer smoke did not establish scientific RAG qualification or deployment
 
 Phase 6C introduces the local Search UI. Its browser E2E and real-backend UI
 acceptance are separate gates. No change to the frozen backend contract is intended.
+
+## Phase 6C scoped checkpoint (18 December 2026)
+
+Commit `9e1946aafac59f0884373de63afe5f166420a004` was pushed to
+`phase6-demo`; local and remote SHAs matched. Frontend CI run #3 showed
+success (51 seconds). Local evidence included 21 search-state tests,
+204 API core checks, 10 fixture HTTP smoke checks, and 11 real BM25 HTTP
+checks. Manual desktop browser checks showed ranked BM25 results (K=5
+and K=10), document/chunk provenance, input validation, timing fields,
+and recovery to BM25 after a Hybrid request failed in the BM25-only
+diagnostic profile. That failure's exact backend exception was not
+independently confirmed. Mobile form layout was inspected; mobile result
+cards and an unfiltered console log were not independently verified.
+Local engineering acceptance is scoped to this BM25 profile, not all
+retrieval modes, production latency, scientific RAG quality or deployment.
+
+Phase 6D adds a retrieval comparison workspace using the existing
+typed compare contract. No backend or scientific acceptance gates change.
