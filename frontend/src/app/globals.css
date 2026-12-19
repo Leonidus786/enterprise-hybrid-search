@@ -167,3 +167,25 @@ body { margin: 0; background: #f3f6f8; color: var(--ehs-ink); font-family: syste
 @media (max-width: 560px) {
   .ehs-answer-panel { padding: 14px; }
 }
+
+/* Phase 6F: returned citation evidence inspection. */
+.ehs-citation { min-width: 0; }
+.ehs-citation > summary { cursor: pointer; color: #115e6b; padding: 4px 2px; overflow-wrap: anywhere; }
+.ehs-citation > summary strong { font-weight: 700; }
+.ehs-citation > summary:focus-visible { outline: 3px solid #187b8b; outline-offset: 3px; border-radius: 4px; }
+.ehs-citation > summary:hover strong { text-decoration: underline; }
+.ehs-citation-body { display: grid; gap: 10px; min-width: 0; margin-top: 14px; padding: 16px; background: #f4f7f8; border: 1px solid var(--ehs-border); border-radius: 8px; overflow-wrap: anywhere; }
+.ehs-citation-body h4 { font-size: .94rem; font-weight: 700; margin-top: 5px; }
+.ehs-citation-note { font-size: .82rem; color: var(--ehs-muted); }
+.ehs-citation-note[data-quote-status="not_exact"] { color: #8b391b; }
+.ehs-citation-quote { border-left: 3px solid #397d86; padding: 8px 12px; background: white; margin: 0; white-space: pre-wrap; line-height: 1.65; }
+.ehs-citation-text { white-space: pre-wrap; line-height: 1.65; }
+.ehs-citation-provenance { display: grid; grid-template-columns: minmax(0, 165px) minmax(0, 1fr); gap: 7px 12px; font-size: .82rem; min-width: 0; }
+.ehs-citation-provenance dt { color: var(--ehs-muted); }
+.ehs-citation-provenance dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.ehs-citation-hash { font-family: ui-monospace, monospace; font-size: .78rem; }
+@media (max-width: 560px) {
+  .ehs-citation-body { padding: 12px; }
+  .ehs-citation-provenance { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .ehs-citation-provenance dd { margin-bottom: 7px; }
+}

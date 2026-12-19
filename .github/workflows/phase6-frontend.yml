@@ -33,6 +33,7 @@ jobs:
       - run: node --test tests/search-state.test.mjs
       - run: node --test tests/compare-state.test.mjs
       - run: node --test tests/answer-state.test.mjs
+      - run: node --test tests/citation-view.test.mjs
       - run: npm run lint
       - run: npx --no-install next typegen
       - run: npx --no-install tsc --noEmit

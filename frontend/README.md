@@ -204,3 +204,33 @@ State tests use synthetic replies; the transport fixture smoke is not
 a real provider or browser acceptance test. Local build, inspected
 browser rendering and hosted CI require actual runs. The demo remains
 private loopback, not a deployed service.
+
+## Phase 6F — Citation evidence inspection
+
+Expand each returned reference with its native details/summary control.
+The view preserves response order and repeated evidence IDs rather than
+inventing inline citation markers, merging separate references or
+fetching external sources. It exposes the returned quote, full evidence
+text, document/chunk identities, rank and backend-reported revision
+hashes. Missing quotes are explicit; the literal substring check
+compares only the quote to its returned text, not scientific support,
+gold relevance, source authenticity or independent hash integrity.
+All backend content is React text, not interpreted HTML or Markdown.
+No additional network request or backend contract change is needed.
+
+Run from frontend:
+
+```cmd
+node --test tests/search-state.test.mjs tests/compare-state.test.mjs tests/answer-state.test.mjs tests/citation-view.test.mjs
+python scripts/run-api-tests.py
+npm run lint
+npx --no-install next typegen
+npx --no-install tsc --noEmit
+npm run build
+node tests/bff-next-smoke.mjs
+```
+
+Pure state/presentation tests use synthetic contract data. Browser
+interaction, keyboard and responsive checks require actual inspection.
+A labelled historical replay tests rendering only; fresh GPU/provider
+browser E2E is still open.

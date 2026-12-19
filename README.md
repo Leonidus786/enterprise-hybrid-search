@@ -721,3 +721,29 @@ Both staged and final incremental Gitleaks scans reported no findings.
 
 Phase 6E adds an answer workspace using the existing typed answer
 contract. Scientific RAG quality acceptance and deployment do not change.
+
+## Phase 6E scoped checkpoint and Python CI repair (19 December 2026)
+
+Commit `fdd9a8b84e92f84c144fc2bcc904b8fc8b25bfc1` was pushed to
+`phase6-demo` with matching remote SHA. Frontend CI run #5 succeeded
+(49 seconds). Local checks: 204 API core checks, 72 state tests and 10
+fixture HTTP checks, lint, TypeScript and production build. Desktop
+browser rendering used a labelled replay of a prior real GPU/LLM result:
+Groq, openai/gpt-oss-20b, five retrieved and selected evidence items,
+citation E1, document 8538916. The 91 ms browser HTTP round trip was
+replay transport only; reported backend and provider timings were
+historical. No new inference or scientific qualification was claimed.
+Both incremental Gitleaks scans reported no findings.
+
+Python CI #31 failed two evaluation-runner tests because the dev-only
+installation omitted openai-harmony; API tests were also skipped.
+The dependency-only repair `84f96d9875b9e288215ffad794df150131e9648f`
+installed dev, rag, api, groq and gemini extras in CI. A separate Windows
+Python 3.11.16 environment passed 1,396 tests with no skips and 89%
+statement coverage; GitHub Python CI #32 showed success (43 seconds).
+Remote test count and coverage were not read from that successful job's
+logs. The repair did not change backend code, tests or lockfile.
+Lock-based CI and action-version maintenance remain deployment work.
+
+Phase 6F adds returned-citation inspection; fresh browser inference,
+scientific quality acceptance and deployment remain separate gates.

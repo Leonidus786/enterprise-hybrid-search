@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { apiClient } from "../../lib/api/client";
 import type { WireAnswer } from "../../lib/api/contract.generated";
 import { modeLabels } from "../search/search-state";
+import CitationViewer from "./CitationViewer";
 import { abstentionMessages, answerErrorMessages, createAnswerController, formatOptionalMs, initialAnswerDraft, type AnswerDraft, type AnswerState } from "./answer-state";
 
 const modes = [
@@ -98,10 +99,7 @@ export default function AnswerWorkspace() {
           <div className="ehs-answer-main">
             {state.kind === "answered" ? <>
               <article className="ehs-answer-panel"><h3>Grounded answer</h3><p className="ehs-diagnostic-note">Backend-generated answer; citation relevance and faithfulness are not independently established by this view.</p><p className="ehs-answer-text">{state.data.answer}</p></article>
-              <section className="ehs-answer-panel" aria-label="Returned citations">
-                <h3>Returned citations ({state.data.citations.length})</h3>
-                <ul className="ehs-answer-citations">{state.data.citations.map((citation, index) => <li key={`${citation.evidence_id}:${index}`}><strong>{citation.evidence_id} · {citation.title?.trim() || "Untitled document"}</strong><small>{citation.source?.trim() || "Source not provided"} · Retrieval rank {citation.rank}</small><small>Document: {citation.doc_id}</small></li>)}</ul>
-              </section>
+              <CitationViewer citations={state.data.citations} />
             </> : <article className="ehs-answer-panel ehs-answer-abstain"><h3>Abstained — no answer returned</h3><p>{abstentionMessages[state.data.reason]}</p><p className="ehs-diagnostic-note">Reason: {state.data.reason}</p></article>}
           </div>
           <ResponseDetails data={state.data} elapsedMs={state.elapsedMs} />
