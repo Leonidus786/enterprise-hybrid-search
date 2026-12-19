@@ -144,3 +144,26 @@ body { margin: 0; background: #f3f6f8; color: var(--ehs-ink); font-family: syste
   .ehs-compare-summary > div { padding: 12px; }
   .ehs-compare-table th, .ehs-compare-table td { padding: 9px; }
 }
+
+/* Phase 6E: grounded answer workspace. */
+.ehs-answer-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 320px); gap: 18px; align-items: start; min-width: 0; }
+.ehs-answer-main { display: grid; gap: 14px; min-width: 0; }
+.ehs-answer-panel { background: white; border: 1px solid var(--ehs-border); border-radius: 12px; padding: 20px; min-width: 0; overflow-wrap: anywhere; }
+.ehs-answer-panel h3 { font-weight: 700; font-size: 1.1rem; }
+.ehs-answer-text { white-space: pre-wrap; line-height: 1.75; margin-top: 18px; }
+.ehs-answer-citations { list-style: none; padding: 0; margin: 13px 0 0; display: grid; gap: 0; }
+.ehs-answer-citations li { padding: 12px 0; border-top: 1px solid var(--ehs-border); }
+.ehs-answer-citations small { display: block; color: var(--ehs-muted); font-size: .79rem; margin-top: 4px; }
+.ehs-answer-diagnostics dl { display: grid; gap: 4px 12px; margin-top: 14px; font-size: .85rem; }
+.ehs-answer-diagnostics dt { color: var(--ehs-muted); }
+.ehs-answer-diagnostics dd { font-weight: 600; margin: 0 0 8px; font-variant-numeric: tabular-nums; }
+.ehs-answer-index { margin-top: 14px; }
+.ehs-answer-abstain { border-color: #c7b58b; background: #fffcf4; }
+.ehs-answer-abstain > p { margin-top: 10px; }
+.ehs-actions button:disabled { cursor: not-allowed; opacity: .65; }
+@media (max-width: 850px) {
+  .ehs-answer-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .ehs-answer-panel { padding: 14px; }
+}

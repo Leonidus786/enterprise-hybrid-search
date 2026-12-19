@@ -169,3 +169,38 @@ Comparison state tests use synthetic replies. The existing HTTP fixture checks
 are not a browser comparison-workspace test. Local build, browser acceptance,
 real neural-enabled search/compare parity and hosted CI must be established with
 actual runs. This remains a private loopback demo, not a public deployment.
+
+## Phase 6E — Grounded answer workspace
+
+Ask Question uses the existing same-origin typed answer client.
+The backend must be configured for RAG. A real provider call may consume
+quota. There is no automatic retry. The submit button is disabled while
+pending; cancel and switching views invalidate stale browser responses
+but do not assert cancellation of upstream provider computation.
+
+Answered, abstained, invalid, cancelled and error states are distinct.
+The answer is rendered as plain React text; returned reference identities,
+provider metadata, evidence counts and timing fields are displayed as
+reported. Nullable metrics are not rendered as zero. Request mode/top K
+and minimal display invariants are checked after wire validation.
+Clickable citation navigation, full evidence/provenance inspection and
+fresh neural/provider browser E2E are separate remaining steps.
+The UI does not independently establish citation relevance, factual
+correctness, quote verification or answer faithfulness.
+
+Run from frontend:
+
+```cmd
+node --test tests/search-state.test.mjs tests/compare-state.test.mjs tests/answer-state.test.mjs
+python scripts/run-api-tests.py
+npm run lint
+npx --no-install next typegen
+npx --no-install tsc --noEmit
+npm run build
+node tests/bff-next-smoke.mjs
+```
+
+State tests use synthetic replies; the transport fixture smoke is not
+a real provider or browser acceptance test. Local build, inspected
+browser rendering and hosted CI require actual runs. The demo remains
+private loopback, not a deployed service.

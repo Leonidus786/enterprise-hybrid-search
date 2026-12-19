@@ -704,3 +704,20 @@ retrieval modes, production latency, scientific RAG quality or deployment.
 
 Phase 6D adds a retrieval comparison workspace using the existing
 typed compare contract. No backend or scientific acceptance gates change.
+
+## Phase 6D scoped checkpoint (19 December 2026)
+
+Commit `1ad82dfc8b4c6aabcff21c72034b8f2b73a272b8` was pushed to
+`phase6-demo`; the local and remote SHAs matched. Frontend CI run #4
+showed success (48 seconds). Local engineering checks included 204 API
+core checks, 46 state tests and 10 fixture HTTP smoke checks. Desktop
+rendering through a labelled replay of the previously captured real GPU
+comparison showed three modes, five ranked hits per mode, nine unique
+documents, two shared by all modes and five exclusive to one mode.
+This was historical GPU response replay, not fresh neural inference.
+Filter interaction, expanded provenance and mobile comparison results
+were not independently verified. Fresh live GPU browser E2E remains open.
+Both staged and final incremental Gitleaks scans reported no findings.
+
+Phase 6E adds an answer workspace using the existing typed answer
+contract. Scientific RAG quality acceptance and deployment do not change.
